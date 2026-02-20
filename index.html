@@ -1,0 +1,348 @@
+<!-- side-quests.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Side Quest Checklist</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      max-width: 700px;
+      width: 100%;
+      padding: 24px 16px 40px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 20px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    .stats span {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #020617;
+      border: 1px solid #1e293b;
+    }
+
+    .list {
+      background: #020617;
+      border-radius: 16px;
+      padding: 16px 14px;
+      border: 1px solid #1e293b;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .quest {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .quest:hover {
+      background: #020617;
+    }
+
+    .quest input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: #38bdf8;
+    }
+
+    .quest-text {
+      flex: 1;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .quest.completed .quest-text {
+      text-decoration: line-through;
+      color: #6b7280;
+    }
+
+    .small-badge {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      background: #020617;
+      border-radius: 999px;
+      padding: 2px 8px;
+      border: 1px solid #1e293b;
+      margin-left: auto;
+    }
+
+    .add-section {
+      margin-top: 20px;
+      background: #020617;
+      border-radius: 16px;
+      padding: 12px 14px 14px;
+      border: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .add-section label {
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input[type="text"]::placeholder {
+      color: #6b7280;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .add-button {
+      background: #38bdf8;
+      color: #020617;
+      font-weight: 600;
+    }
+
+    .clear-button {
+      background: transparent;
+      color: #9ca3af;
+      border: 1px solid #1e293b;
+      font-size: 0.8rem;
+      align-self: flex-end;
+    }
+
+    .clear-button:hover {
+      background: #020617;
+    }
+
+    .footer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding: 20px 12px 28px;
+      }
+      .list {
+        max-height: 65vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Side Quest Tracker</h1>
+    <div class="subtitle">Check off stuff as you do it. Everything saves in this browser.</div>
+
+    <div class="stats">
+      <span id="totalStat">0 quests</span>
+      <span id="doneStat">0 completed</span>
+    </div>
+
+    <div class="list" id="questList">
+      <!-- quests get injected here -->
+    </div>
+
+    <div class="add-section">
+      <label for="newQuest">Add a new side quest</label>
+      <div class="input-row">
+        <input id="newQuest" type="text" placeholder="ex: midnight grocery run for only snacks">
+        <button class="add-button" id="addBtn">Add</button>
+      </div>
+      <button class="clear-button" id="resetBtn" title="Remove all quests & progress">
+        Reset everything
+      </button>
+    </div>
+
+    <div class="footer">
+      Tip: You can bookmark this page and keep coming back as you complete things.
+    </div>
+  </div>
+
+  <script>
+    const defaultQuests = [
+      "niche chocolate/candy",
+      "thrift store outfit ($20)",
+      "watch the sunrise from somewhere high",
+      "take a random exit",
+      "drive 1hr straight",
+      "play basketball at a random park",
+      "climb something ur not supposed to but safely",
+      "go bowling but loser buys food",
+      "try a niche restaurant",
+      "10,000 step walk at night",
+      "find a view uve never seen b4",
+      "play pool somewhere random",
+      "go to a park and talk abt life",
+      "watch an old movie",
+      "visit somewhere from ur childhood",
+      "go to a random sports game",
+      "watch the sunrise at 4:30am from somewhere illegal feeling",
+      "go to random location with js using a physical map",
+      "spin a globe, where it lands, we gotta make food from there",
+      "three dares every hr before the night ends",
+      "day road trip"
+    ];
+
+    const STORAGE_KEY = "sideQuestList_v1";
+
+    const questListEl = document.getElementById("questList");
+    const totalStatEl = document.getElementById("totalStat");
+    const doneStatEl = document.getElementById("doneStat");
+    const newQuestInput = document.getElementById("newQuest");
+    const addBtn = document.getElementById("addBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let quests = [];
+
+    function loadQuests() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        quests = JSON.parse(saved);
+      } else {
+        quests = defaultQuests.map((text, index) => ({
+          id: index + 1,
+          text,
+          done: false
+        }));
+      }
+      render();
+    }
+
+    function saveQuests() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(quests));
+    }
+
+    function render() {
+      questListEl.innerHTML = "";
+      quests.forEach(q => {
+        const item = document.createElement("div");
+        item.className = "quest" + (q.done ? " completed" : "");
+        item.dataset.id = q.id;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = q.done;
+        checkbox.addEventListener("change", () => toggleQuest(q.id));
+
+        const text = document.createElement("div");
+        text.className = "quest-text";
+        text.textContent = q.text;
+
+        const badge = document.createElement("span");
+        badge.className = "small-badge";
+        badge.textContent = q.done ? "done" : "not yet";
+
+        item.appendChild(checkbox);
+        item.appendChild(text);
+        item.appendChild(badge);
+
+        questListEl.appendChild(item);
+      });
+
+      const total = quests.length;
+      const done = quests.filter(q => q.done).length;
+      totalStatEl.textContent = total + (total === 1 ? " quest" : " quests");
+      doneStatEl.textContent = done + " completed";
+    }
+
+    function toggleQuest(id) {
+      quests = quests.map(q =>
+        q.id === id ? { ...q, done: !q.done } : q
+      );
+      saveQuests();
+      render();
+    }
+
+    function addQuest(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      const newQuest = {
+        id: Date.now(),
+        text: trimmed,
+        done: false
+      };
+      quests.push(newQuest);
+      saveQuests();
+      render();
+    }
+
+    function resetAll() {
+      if (!confirm("Reset all quests and progress?")) return;
+      quests = defaultQuests.map((text, index) => ({
+        id: index + 1,
+        text,
+        done: false
+      }));
+      saveQuests();
+      render();
+    }
+
+    addBtn.addEventListener("click", () => {
+      addQuest(newQuestInput.value);
+      newQuestInput.value = "";
+      newQuestInput.focus();
+    });
+
+    newQuestInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        addQuest(newQuestInput.value);
+        newQuestInput.value = "";
+      }
+    });
+
+    resetBtn.addEventListener("click", resetAll);
+
+    loadQuests();
+  </script>
+</body>
+</html>
